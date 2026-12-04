@@ -108,6 +108,15 @@ export default function InvoiceEditor() {
     }
   };
 
+  // reabre um invoice pago/cancelado para edição (o lançamento de "pago" sai do
+  // financeiro e volta quando marcar como pago de novo, já com o valor corrigido)
+  const reopen = async () => {
+    if (!inv.id) return;
+    if (inv.status === "paid" && !confirm(t("confirmReopen"))) return;
+    const { data, error } = await supabase.from("invoices").update({ status: "sent" }).eq("id", inv.id).select().single();
+    if (error) toast.fail(error.message); else { setInv(data as Invoice); toast.ok(t("reopened")); }
+  };
+
   const setStatus = async (status: InvoiceStatus) => {
     const invoiceId = locked ? inv.id! : await save();
     if (!invoiceId) return;
@@ -160,6 +169,12 @@ export default function InvoiceEditor() {
         </div>
       </div>
 
+      {locked && (
+        <div className="card flex flex-wrap items-center justify-between gap-3 border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <span>{inv.status === "paid" ? t("lockedPaid") : t("lockedVoid")}</span>
+          <button className="btn-secondary" onClick={reopen}>✏️ {t("reopenEdit")}</button>
+        </div>
+      )}
       <div className="card p-5 grid gap-4 sm:grid-cols-2">
         <Field label={t("client")}>
           <div className="flex gap-2">

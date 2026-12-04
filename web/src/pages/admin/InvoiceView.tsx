@@ -218,7 +218,7 @@ function InvoiceScreen({ inv, items, client, company }: { inv: Invoice; items: I
     <div className="min-h-screen bg-slate-200 pb-10 print:bg-white print:pb-0">
       <div className="no-print sticky top-0 z-10 border-b border-slate-300 bg-white/95 px-3 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-[8.5in] flex-wrap items-center gap-2">
-          <Link to={`/invoices/${inv.id}`} className="btn-secondary">← {t("back")}</Link>
+          <Link to={`/invoices/${inv.id}`} className="btn-secondary">✏️ {t("editInvoice")}</Link>
           <div className="ml-auto flex flex-wrap gap-2">
             <button className="btn-primary" onClick={() => run("share")} disabled={!!busy}>📤 {busy === "share" ? t("pdfMaking") : t("pdfShare")}</button>
             <button className="btn-secondary" onClick={() => run("download")} disabled={!!busy}>⬇ {busy === "download" ? t("pdfMaking") : t("pdfDownload")}</button>

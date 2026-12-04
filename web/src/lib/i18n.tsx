@@ -74,6 +74,11 @@ const dict = {
   pdfMaking: ["Gerando…", "Creating…"],
   pdfShareFallback: ["Este aparelho não abre o menu de compartilhar, então o PDF foi baixado. Anexe o arquivo no e-mail ou WhatsApp.", "This device can't open the share menu, so the PDF was downloaded. Attach it to your email or WhatsApp."],
   pdfError: ["Não foi possível gerar o PDF. Tente de novo.", "Couldn't create the PDF. Please try again."],
+  editInvoice: ["Editar invoice", "Edit invoice"], reopenEdit: ["Reabrir para editar", "Reopen to edit"],
+  lockedPaid: ["Este invoice está pago, por isso está travado. Para mudar alguma coisa, reabra para editar.", "This invoice is paid, so it is locked. To change something, reopen it to edit."],
+  lockedVoid: ["Este invoice está cancelado. Para mudar alguma coisa, reabra para editar.", "This invoice is void. To change something, reopen it to edit."],
+  confirmReopen: ["Reabrir este invoice? Ele volta para \"Enviado\" e o valor sai do Financeiro até você marcar como pago de novo.", "Reopen this invoice? It goes back to \"Sent\" and the amount leaves Finance until you mark it paid again."],
+  reopened: ["Invoice reaberto. Faça as mudanças e salve.", "Invoice reopened. Make your changes and save."],
   duplicate: ["Duplicar", "Duplicate"], fromHours: ["Puxar horas do período", "Import hours from period"],
 
   // clientes
