@@ -155,7 +155,7 @@ export default function InvoiceEditor() {
           {inv.status && <span className={`badge ${statusStyle[inv.status]}`}>{t(`st_${inv.status}`)}</span>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn-secondary" onClick={preview} disabled={busy}>👁 {t("preview")}</button>
+          <button className="btn-secondary" onClick={preview} disabled={busy}>📄 {t("preview")}</button>
           {!locked && <button className="btn-primary" onClick={save} disabled={busy}>{t("saveInvoice")}</button>}
         </div>
       </div>

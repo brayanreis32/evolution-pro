@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { buildInvoicePdf, downloadBlob, openForPrint, shareFile } from "../../lib/invoicePdf";
 import { Link, useParams } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
@@ -166,14 +167,73 @@ export default function InvoiceView() {
 
   if (!inv || !company) return <div className="p-8 text-slate-500">{t("loading")}</div>;
 
+  return <InvoiceScreen inv={inv} items={items} client={client} company={company} />;
+}
+
+function InvoiceScreen({ inv, items, client, company }: { inv: Invoice; items: InvoiceItem[]; client: Client | null; company: Company }) {
+  const { t } = useI18n();
+  const wrap = useRef<HTMLDivElement>(null);
+  const doc = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [busy, setBusy] = useState<"" | "share" | "download" | "print">("");
+  const [msg, setMsg] = useState("");
+  const filename = `${inv.number}${client?.name ? " - " + client.name : ""}.pdf`.replace(/[\\/:*?"<>|]/g, "");
+
+  // no celular: encolhe o invoice para caber na largura da tela
+  useEffect(() => {
+    const fit = () => {
+      const w = wrap.current?.clientWidth ?? 816;
+      setScale(Math.min(1, (w - 16) / 816));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+
+  const make = async () => buildInvoicePdf(doc.current!.firstElementChild as HTMLElement);
+
+  const run = async (kind: "share" | "download" | "print") => {
+    setBusy(kind); setMsg("");
+    try {
+      if (kind === "print" && scale === 1 && !(window.matchMedia?.("(display-mode: standalone)").matches)) {
+        window.print(); // computador: impressão direta, com qualidade máxima
+        return;
+      }
+      const pdf = await make();
+      if (kind === "download") downloadBlob(pdf, filename);
+      if (kind === "print") openForPrint(pdf);
+      if (kind === "share") {
+        const ok = await shareFile(pdf, filename, `${t("invoice")} ${inv.number}`, `${t("invoice")} ${inv.number} — ${company.name}`);
+        if (!ok) { downloadBlob(pdf, filename); setMsg(t("pdfShareFallback")); }
+      }
+    } catch (e) {
+      console.error(e);
+      setMsg(t("pdfError"));
+    } finally {
+      setBusy("");
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-slate-200 py-6 print:bg-white print:py-0">
-      <div className="no-print mx-auto mb-4 flex max-w-[8.5in] items-center justify-between px-4">
-        <Link to={`/invoices/${inv.id}`} className="btn-secondary">← {t("back")}</Link>
-        <button className="btn-primary" onClick={() => window.print()}>🖨 {t("print")}</button>
+    <div className="min-h-screen bg-slate-200 pb-10 print:bg-white print:pb-0">
+      <div className="no-print sticky top-0 z-10 border-b border-slate-300 bg-white/95 px-3 py-3 backdrop-blur">
+        <div className="mx-auto flex max-w-[8.5in] flex-wrap items-center gap-2">
+          <Link to={`/invoices/${inv.id}`} className="btn-secondary">← {t("back")}</Link>
+          <div className="ml-auto flex flex-wrap gap-2">
+            <button className="btn-primary" onClick={() => run("share")} disabled={!!busy}>📤 {busy === "share" ? t("pdfMaking") : t("pdfShare")}</button>
+            <button className="btn-secondary" onClick={() => run("download")} disabled={!!busy}>⬇ {busy === "download" ? t("pdfMaking") : t("pdfDownload")}</button>
+            <button className="btn-secondary" onClick={() => run("print")} disabled={!!busy}>🖨 {busy === "print" ? t("pdfMaking") : t("printShort")}</button>
+          </div>
+        </div>
+        {msg && <p className="mx-auto mt-2 max-w-[8.5in] text-sm text-slate-600">{msg}</p>}
       </div>
-      <div className="overflow-x-auto px-2">
-        <InvoiceDocument inv={inv} items={items} client={client} company={company} />
+      <div ref={wrap} className="mx-auto mt-4 max-w-[8.5in] px-2 print:mt-0 print:px-0">
+        {/* área reservada com a altura já encolhida, para a página não ficar com buraco embaixo */}
+        <div style={{ height: scale < 1 ? 1056 * scale + 40 : undefined }} className="print:!h-auto">
+          <div ref={doc} style={{ transform: scale < 1 ? `scale(${scale})` : undefined, transformOrigin: "top left", width: 816 }} className="print:!transform-none">
+            <InvoiceDocument inv={inv} items={items} client={client} company={company} />
+          </div>
+        </div>
       </div>
     </div>
   );

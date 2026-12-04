@@ -62,7 +62,7 @@ const dict = {
   poNumber: ["Nº do pedido (PO)", "PO number"], jobAddress: ["Endereço do serviço", "Job address"], jobSite: ["Local", "Job site"],
   markSent: ["Marcar como enviado", "Mark as sent"], markPaid: ["Marcar como pago", "Mark as paid"],
   markDraft: ["Voltar para rascunho", "Back to draft"], markVoid: ["Cancelar invoice", "Void invoice"],
-  preview: ["Ver / imprimir", "View / print"], st_draft: ["Rascunho", "Draft"], st_sent: ["Enviado", "Sent"],
+  preview: ["PDF / Imprimir", "PDF / Print"], st_draft: ["Rascunho", "Draft"], st_sent: ["Enviado", "Sent"],
   st_paid: ["Pago", "Paid"], st_void: ["Cancelado", "Void"], invoiceLang: ["Idioma do invoice", "Invoice language"],
   needClient: ["Cadastre um cliente primeiro.", "Add a client first."], saveInvoice: ["Salvar invoice", "Save invoice"],
   paidHint: ["Quando marcado como pago, o valor entra automaticamente no Financeiro.",
@@ -70,6 +70,10 @@ const dict = {
   invoiceNumberAuto: ["Nº automático", "Auto number"],
   invoiceNumberHelp: ["Pode trocar o número (ex.: para continuar a numeração de outro sistema). Os próximos seguem a partir dele.", "You can change the number (e.g. to continue another system's numbering). Next ones follow from it."],
   invoiceNumberTaken: ["Já existe um invoice com esse número. Escolha outro.", "An invoice with this number already exists. Pick another."],
+  pdfShare: ["Enviar PDF", "Send PDF"], pdfDownload: ["Baixar PDF", "Download PDF"], printShort: ["Imprimir", "Print"],
+  pdfMaking: ["Gerando…", "Creating…"],
+  pdfShareFallback: ["Este aparelho não abre o menu de compartilhar, então o PDF foi baixado. Anexe o arquivo no e-mail ou WhatsApp.", "This device can't open the share menu, so the PDF was downloaded. Attach it to your email or WhatsApp."],
+  pdfError: ["Não foi possível gerar o PDF. Tente de novo.", "Couldn't create the PDF. Please try again."],
   duplicate: ["Duplicar", "Duplicate"], fromHours: ["Puxar horas do período", "Import hours from period"],
 
   // clientes
